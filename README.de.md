@@ -37,7 +37,7 @@ Nutze nicht gleichzeitig andere Apps, die in SpringBoard eingreifen, zum Beispie
 
 - Nach einem Neustart kann das Aktivieren fehlschlagen, weil die Kernel-Adresse nicht gefunden wird. Schließe die App und versuche es noch einmal.
 - Der schmale Streifen, der den Doppeltipp erkennt, fängt Berührungen an diesem Rand ab (16 pt breit, in der oberen Bildschirmhälfte). Sind die Bedienelemente rechts, beginne die Zurück-Geste etwas weiter innen oder tiefer.
-- In Apps öffnet ein Tipp auf die Statussymbole nicht das Kontrollzentrum, solange sie links sind.
+- In Apps öffnet ein Tipp auf die Statussymbole nicht das Kontrollzentrum, solange sie links sind. In 0.1.0-alpha.1 geht auch das Herunterwischen von dort nicht.
 - In 0.1.0-alpha.1 ruckelt die Dynamic Island beim Öffnen und zeigt einen kleinen schwarzen Kreis. Die Korrektur ist im Quellcode, aber noch nicht auf einem Gerät getestet.
 - Apps mit selbst platzierten Tasten lassen manche davon rechts, zum Beispiel Karten.
 - Das Querformat ist nicht getestet.

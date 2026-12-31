@@ -207,12 +207,16 @@ static void dlPlace(BOOL animated) {
 }
 %end
 
-%hook SBSystemApertureViewController
-// the island got another shape or place: mirrored anew, inside the animation SpringBoard is running
-- (void)systemApertureContainerView:(UIView *)container didChangeCenter:(CGPoint)center {
+// The island got another shape or place: mirrored anew, inside the animation SpringBoard is running. The view sends this
+// itself with every new centre. (Its controller is told as an observer only now and then: with a hook there the island
+// opened in the wrong place and was put right by the timer, seconds later.)
+%hook SBSystemApertureContainerView
+- (void)_notifyGeometryObserversCenterDidChange:(CGPoint)center {
     %orig;
-    @try { dlIsland((UIViewController *)self); } @catch (NSException *e) { NSLog(@"[DuoLeft] island: %@", e); }
+    for (UIViewController *island in dlIslands) { @try { if (dlIsCover([island _associatedWindowScene])) dlIsland(island); } @catch (NSException *e) { NSLog(@"[DuoLeft] island: %@", e); } }
 }
+%end
+%hook SBSystemApertureViewController
 // A black disc covers what the island shows right at the camera. Its place is worked out from the island's view, once per
 // layout: with that view moved it stood on the left, and stayed there while the island opened - a hole in the album
 // cover. With the island on the left nothing has to be covered (an open one keeps the camera's corner free by itself):
@@ -238,7 +242,7 @@ static void dlPlace(BOOL animated) {
 // The cluster of an app's page. The island pushes a cluster down (its "avoidance frame"): the island's place on the
 // screen - now the left side, where no cluster is, as far as the clusters know. SpringBoard works that frame out once and
 // hands it to every cluster it keeps, 80 to 150 of them (one hook on the cluster itself held SpringBoard up for 0.1 to
-// 0.2 s each time the island changed its shape: its animation stuttered). So it is mirrored back at its source.
+// 0.2 s each time the island changed its shape: its animation stuttered). So it is mirrored back once, where it is set.
 static BOOL dlOnCover(UIView *view, CGSize size) {
     id scene = view.window.windowScene;       // none yet: the page of an app that is about to open. Its size tells the display, to the point.
     return scene ? dlIsCover(scene) : dlCover.width > 0 && fabs(size.width - dlCover.width) < 0.5 && fabs(size.height - dlCover.height) < 0.5;
@@ -260,10 +264,9 @@ static void dlAppCluster(UIView *bar) {
 }
 %end
 %hook SBWindowSceneStatusBarManager
-- (CGRect)_globalAvoidanceFrame {
-    CGRect f = %orig;
+- (void)setAvoidanceFrame:(CGRect)f reason:(id)reason statusBar:(id)bar animationSettings:(id)settings options:(NSUInteger)options {
     @try { if (f.size.width > 0 && CGRectGetMaxX(f) < 300 && dlIsCover([(UIWindow *)[(id)self statusBarWindow] windowScene])) dlMirrored(&f); } @catch (NSException *e) { NSLog(@"[DuoLeft] avoidance: %@", e); }
-    return f;
+    %orig(f, reason, bar, settings, options);
 }
 %end
 // A cluster on the screen gets the frame converted: into the space its owner names (an app in front does), else into its

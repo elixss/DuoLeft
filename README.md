@@ -37,7 +37,7 @@ Don’t use other apps that inject into SpringBoard, such as jinsb or Samae, at 
 
 - After a restart, activating can fail because the kernel address isn’t found. Close the app and try again.
 - The narrow strip that detects the double-tap takes touches at that edge (16 pt wide, in the upper half of the screen). While the controls are on the right, start the back swipe a little further in or lower down.
-- A tap on the status icons doesn’t open Control Center inside apps while they are on the left.
+- A tap on the status icons doesn’t open Control Center inside apps while they are on the left. In 0.1.0-alpha.1, swiping down from them doesn’t either.
 - In 0.1.0-alpha.1 the Dynamic Island stutters when it opens and shows a small black disc. A fix is in the source code but hasn’t been tested on a device yet.
 - Apps that place their own buttons may keep some of them on the right, for example Maps.
 - Landscape is untested.
