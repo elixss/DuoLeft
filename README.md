@@ -62,7 +62,7 @@ To add a language, copy `DuoLeft/de.lproj`, translate it and run `tests/strings_
 
 ## Credits and licences
 
-- [jinsb](https://github.com/34306/jinsb) by 34306: injection, the bridge into SpringBoard, hooks, and DuoMirror, the tweak DuoLeft builds on. jinsb states no licence for these parts.
+- [jinsb](https://github.com/34306/jinsb) by 34306: injection, the bridge into SpringBoard, hooks, and DuoMirror, the tweak DuoLeft builds on. jinsb states no licence for these parts; 34306 gave permission to publish them here (on X, 31 December 2026). Thank you!
 - [Terminus](https://github.com/Revealer-team/Terminus) by 0xjohnny and the Terminus team (GPL-3.0): kernel access. The KASLR resolver in it is by [@ecc521](https://x.com/ecc521). DuoLeft uses the copy from jinsb and changed it; the changed files say so.
 - [GestaltX](https://github.com/huami1314/GestaltX) by huami1314 (GPL-3.0): the respring page, adapted from Nouvborne/Ketamine (GPL-3.0). The technique is by neonmodder123, the Swift version by skadz108, see [neospring](https://github.com/rooootdev/neospring).
 - libgrabkernel2 by Alfie CG and partial by Dhinak G (both MIT).
