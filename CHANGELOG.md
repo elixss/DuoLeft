@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Not tested on a device yet.
+
+- The app looks for new versions on GitHub, at most once a day; you can turn this off
+
 ## 0.1.0-alpha.2 (2026-12-31)
 
 Dynamic Island, Control Center and the Shortcuts action were tested on an iPhone Duo with iOS 27.2.1. Siri, the Action button and the credits page weren’t tried separately.

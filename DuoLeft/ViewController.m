@@ -6,6 +6,7 @@
 #import "Prefs.h"
 
 #import "Kernel.h"
+#import "Update.h"
 extern int inject_bootstrap(void);  // Inject.m
 #import "Bridge.h"
 #include <fcntl.h>
@@ -83,21 +84,22 @@ NSString *app_log_text(void) { if (!gLog) return @""; @synchronized (gLog) { ret
 @end
 
 // The sections of the page; the rows of a settings section are keys of Prefs.m.
-enum { SecActivate, SecSide, SecLayout, SecFine, SecMore, SecCount };
+enum { SecActivate, SecSide, SecLayout, SecFine, SecUpdate, SecMore, SecCount };
 static NSString *const kTestedBuild = @"24B91034";        // iOS 27.2.1 on iPhone19,4: the only one DuoLeft was run on
 static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sysctlbyname("kern.osversion", b, &n, NULL, 0); return @(b); }
 
-@implementation MainViewController { BOOL _busy, _failed; }
+@implementation MainViewController { BOOL _busy, _failed, _looking; NSString *_newer, *_result; NSURL *_page; }
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (NSArray<NSString *> *)keysIn:(NSInteger)s { return s == SecSide ? @[@"left", @"gesture"] : s == SecLayout ? @[@"apps", @"cameraApps", @"camera"] : s == SecFine ? @[@"clusterX", @"islandX"] : @[]; }
 - (NSDictionary *)setting:(NSString *)key { for (NSDictionary *r in prefs_schema(@"DuoLeft")) if ([r[@"key"] isEqualToString:key]) return r; return nil; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return SecCount; }
-- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return s == SecActivate ? 1 : s == SecMore ? 3 : (NSInteger)[self keysIn:s].count; }
-- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return s == SecSide ? T(@"Side") : s == SecLayout ? T(@"Layout") : s == SecFine ? T(@"Fine-tuning") : nil; }
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return s == SecActivate ? (_newer ? 2 : 1) : s == SecUpdate ? 2 : s == SecMore ? 3 : (NSInteger)[self keysIn:s].count; }
+- (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return s == SecSide ? T(@"Side") : s == SecLayout ? T(@"Layout") : s == SecFine ? T(@"Fine-tuning") : s == SecUpdate ? T(@"Updates") : nil; }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
     if (s == SecSide) return T(@"Double-tap the edge you want the controls to move to, above the middle of the screen.");
     if (s == SecFine) return T(@"Moves the clock or the Dynamic Island while they are on the left. All changes apply right away.");
-    if (s == SecMore) return [NSString stringWithFormat:T(@"DuoLeft %@ Alpha. Expect bugs."), [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"]];
+    if (s == SecUpdate) return T(@"Asks GitHub for the newest version when you open the app, at most once a day. Nothing is installed by itself.");
+    if (s == SecMore) return [NSString stringWithFormat:T(@"DuoLeft %@. Expect bugs."), update_version()];
     if (s != SecActivate) return nil;
     if (!rl_device_is_duo()) return T(@"DuoLeft only runs on iPhone Duo. It can’t be activated on this device.");
     if (g_rl_ready) return T(@"Keep DuoLeft open in the background. If you close it, everything goes back to normal.");
@@ -107,13 +109,22 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
 }
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil]; c.textLabel.numberOfLines = 0;
-    if (ip.section == SecActivate) {
+    if (ip.section == SecActivate && ip.row == 0) {
         BOOL can = !_busy && !g_rl_ready && rl_device_is_duo();
         c.textLabel.text = !rl_device_is_duo() ? T(@"Not supported") : g_rl_ready ? T(@"Active") : _busy ? T(@"Activating…") : T(@"Activate"); c.textLabel.textColor = can ? self.view.tintColor : UIColor.secondaryLabelColor;
         c.selectionStyle = can ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
         if (g_rl_ready) c.accessoryType = UITableViewCellAccessoryCheckmark;
         if (_busy) { UIActivityIndicatorView *a = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium]; [a startAnimating]; c.accessoryView = a; }
         return c;
+    }
+    if (ip.section == SecActivate || (ip.section == SecUpdate && ip.row == 0)) {        // a new version is named at the top too
+        c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil]; c.textLabel.numberOfLines = c.detailTextLabel.numberOfLines = 0; c.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+        c.textLabel.text = _newer ? [NSString stringWithFormat:T(@"Get version %@"), _newer] : T(@"Check for Updates"); c.textLabel.textColor = _busy ? UIColor.secondaryLabelColor : self.view.tintColor;
+        c.detailTextLabel.text = _looking ? T(@"Checking…") : _newer ? T(@"Opens the page on GitHub") : _result; return c;
+    }
+    if (ip.section == SecUpdate) {
+        c.selectionStyle = UITableViewCellSelectionStyleNone; c.textLabel.text = T(@"Check automatically"); UISwitch *sw = [UISwitch new]; sw.on = [self looksByItself]; sw.accessibilityLabel = c.textLabel.text;
+        [sw addAction:[UIAction actionWithHandler:^(UIAction *a) { [NSUserDefaults.standardUserDefaults setBool:!((UISwitch *)a.sender).on forKey:@"update.off"]; }] forControlEvents:UIControlEventValueChanged]; c.accessoryView = sw; return c;
     }
     if (ip.section == SecMore) {
         if (ip.row == 0) { c.textLabel.text = T(@"Log"); c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; }
@@ -136,7 +147,8 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
 }
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES];
-    if (ip.section == SecActivate) [self activate];
+    if (ip.section == SecActivate && ip.row == 0) [self activate];
+    else if (ip.section == SecActivate || (ip.section == SecUpdate && ip.row == 0)) { if (_newer) [UIApplication.sharedApplication openURL:_page options:@{} completionHandler:nil]; else [self look]; }
     else if (ip.section == SecMore && ip.row == 0) [self.navigationController pushViewController:[LogViewController new] animated:YES];
     else if (ip.section == SecMore && ip.row == 1) [self.navigationController pushViewController:[CreditsViewController new] animated:YES];
     else if (ip.section == SecMore && rl_device_is_duo()) [self ask:T(@"Restart SpringBoard?") message:T(@"The screen goes black for a moment and DuoLeft is turned off.") action:T(@"Restart") destructive:YES then:^{ [self respring]; }];
@@ -146,6 +158,23 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
     [a addAction:[UIAlertAction actionWithTitle:T(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     [a addAction:[UIAlertAction actionWithTitle:action style:red ? UIAlertActionStyleDestructive : UIAlertActionStyleDefault handler:^(UIAlertAction *x) { then(); }]]; [self presentViewController:a animated:YES completion:nil];
 }
+// ---- updates (Update.m) ----
+- (BOOL)looksByItself { return ![NSUserDefaults.standardUserDefaults boolForKey:@"update.off"]; }
+- (void)lookIfDue {
+    NSArray *found = [NSUserDefaults.standardUserDefaults arrayForKey:@"update.found"];       // found earlier today
+    if (!_newer && found.count == 2 && update_compare(found[0], update_version()) > 0) { _newer = found[0]; _page = [NSURL URLWithString:found[1]]; [self showUpdate]; }
+    NSTimeInterval ago = -[[NSUserDefaults.standardUserDefaults objectForKey:@"update.last"] timeIntervalSinceNow];
+    if ([self looksByItself] && (ago < 0 || ago > 86400 || ![NSUserDefaults.standardUserDefaults objectForKey:@"update.last"])) [self look];
+}
+- (void)look {
+    if (_busy || _looking) return;          // (not during the injection: it wants this app quiet)
+    _looking = YES; [self showUpdate];
+    update_check(^(NSString *newer, NSURL *page, NSError *error) {
+        self->_looking = NO; self->_newer = newer; self->_page = page; self->_result = error ? T(@"Couldn’t check. Try again later.") : T(@"You have the newest version.");
+        if (!error) { [NSUserDefaults.standardUserDefaults setObject:NSDate.date forKey:@"update.last"]; [NSUserDefaults.standardUserDefaults setObject:newer ? @[newer, page.absoluteString] : nil forKey:@"update.found"]; }
+        [self showUpdate]; });
+}
+- (void)showUpdate { [self.tableView reloadData]; }
 // What an alpha version can do to the phone is said before the first time, and again on an iOS version nobody has tried.
 - (void)activate {
     if (_busy || g_rl_ready || !rl_device_is_duo()) return;
@@ -158,7 +187,7 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
 - (void)viewDidLoad {
     [super viewDidLoad]; self.title = @"DuoLeft"; self.navigationController.navigationBar.prefersLargeTitles = YES;
     // the gesture changes a setting while this page may be on screen
-    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self.tableView reloadData]; }];
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self.tableView reloadData]; [self lookIfDue]; }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         static id shown; id now = prefs_get(@"DuoLeft", @"left"); if (shown && ![shown isEqual:now]) [self.tableView reloadData]; shown = now; }];
     UIApplication.sharedApplication.idleTimerDisabled = YES;
@@ -169,8 +198,9 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
     [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationWillEnterForegroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
         if (g_rl_ready && !g_rl_keepalive && !g_inj_local) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ rl_hooks_install_pending(); }); }];
     NSArray *args = NSProcessInfo.processInfo.arguments;
+    if (![args containsObject:@"inject"]) dispatch_async(dispatch_get_main_queue(), ^{ [self lookIfDue]; });
     { extern const void *_dyld_get_shared_cache_range(size_t *length); size_t len = 0; const void *b = _dyld_get_shared_cache_range(&len);
-      rl_log(@"[INJ] DuoLeft %@, this app's shared cache: 0x%llx (slide 0x%llx, %zu MB)", [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"], (uint64_t)b, (uint64_t)b - 0x180000000ull, len >> 20); }
+      rl_log(@"[INJ] DuoLeft %@, this app's shared cache: 0x%llx (slide 0x%llx, %zu MB)", update_version(), (uint64_t)b, (uint64_t)b - 0x180000000ull, len >> 20); }
     { extern int g_local_handoff; g_local_handoff = [args containsObject:@"handoff"]; }
     { extern int g_pump_loop; g_pump_loop = [args containsObject:@"pumploop"]; }
     if ([args containsObject:@"local"]) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{      // loopback: everything inside this app
@@ -186,7 +216,7 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
 - (void)inject {
     // A second injection into a SpringBoard whose main thread already waits on this app's hooks borrows that very
     // thread again and stops it for good: the phone freezes. Once per run of the app is all it takes.
-    if (_busy || g_rl_ready || !rl_device_is_duo()) return; _busy = YES; _failed = NO; [self.tableView reloadData];
+    if (_busy || g_rl_ready || !rl_device_is_duo()) return; _busy = YES; _failed = NO; update_cancel(); _looking = NO; [self.tableView reloadData];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         kernel_run(inject_hook);
         { extern int g_inj_armed, inject_target_phase2(void); if (g_inj_armed) inject_target_phase2(); }       // target mode (an ordinary app), see Inject.m

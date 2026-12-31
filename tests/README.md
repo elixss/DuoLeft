@@ -10,6 +10,9 @@ a=$(grep -n '^static const char \*skipq' DuoLeft/Bridge.m | cut -d: -f1); b=$(gr
 sed -n "${a},$((b-1))p" DuoLeft/Bridge.m > /tmp/layout_part.h
 xcrun clang -fobjc-arc -w -framework Foundation tests/layout_test.m -o /tmp/layout_test && /tmp/layout_test
 
+# the order of version numbers
+xcrun clang -fobjc-arc -framework Foundation tests/update_test.m DuoLeft/Update.m -o /tmp/update_test && /tmp/update_test
+
 # every text of the app is translated
 tests/strings_check.py
 ```

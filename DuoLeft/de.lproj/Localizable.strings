@@ -15,7 +15,16 @@
 "%d pt to the right" = "%d pt nach rechts";
 "Double-tap the edge you want the controls to move to, above the middle of the screen." = "Tippe oberhalb der Bildschirmmitte doppelt auf den Rand, zu dem die Bedienelemente wechseln sollen.";
 "Moves the clock or the Dynamic Island while they are on the left. All changes apply right away." = "Verschiebt die Uhr oder die Dynamic Island, solange sie links sind. Alle Änderungen gelten sofort.";
-"DuoLeft %@ Alpha. Expect bugs." = "DuoLeft %@ Alpha. Es sind Fehler zu erwarten.";
+"DuoLeft %@. Expect bugs." = "DuoLeft %@. Es sind Fehler zu erwarten.";
+"Updates" = "Updates";
+"Check for Updates" = "Nach Updates suchen";
+"Check automatically" = "Automatisch suchen";
+"Checking…" = "Wird gesucht …";
+"Get version %@" = "Version %@ laden";
+"Opens the page on GitHub" = "Öffnet die Seite auf GitHub";
+"You have the newest version." = "Du hast die neueste Version.";
+"Couldn’t check. Try again later." = "Die Suche hat nicht geklappt. Versuche es später noch einmal.";
+"Asks GitHub for the newest version when you open the app, at most once a day. Nothing is installed by itself." = "Fragt beim Öffnen der App höchstens einmal am Tag bei GitHub nach der neuesten Version. Es wird nichts von selbst installiert.";
 "DuoLeft only runs on iPhone Duo. It can’t be activated on this device." = "DuoLeft läuft nur auf dem iPhone Duo. Auf diesem Gerät lässt es sich nicht aktivieren.";
 "Not supported" = "Nicht unterstützt";
 "Keep DuoLeft open in the background. If you close it, everything goes back to normal." = "Lass DuoLeft im Hintergrund geöffnet. Wenn du die App schließt, ist alles wieder wie vorher.";

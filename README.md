@@ -53,7 +53,7 @@ Needs Xcode with the iOS 27.1 SDK or later and [Theos](https://theos.dev) (for L
 tools/add_tweak.sh tweak_sources/DuoLeft     # the tweak -> assembly in DuoLeft/Tweaks
 TEAM=<team id> BID=<bundle id> ./build.sh
 tools/make_fat.sh build/Build/Products/Debug-iphoneos/DuoLeft.app out
-tools/package.sh 0.1.0-alpha.2               # unsigned IPA in dist
+tools/package.sh 0.1.0-alpha.3               # unsigned IPA in dist; the version is DLVersion in Info.plist
 ```
 
 Checks that run on the Mac are described in [tests/README.md](tests/README.md). How it all works: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).

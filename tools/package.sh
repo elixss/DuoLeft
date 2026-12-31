@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."; UNSIGNED=1 ./build.sh
 APP=build/unsigned/Build/Products/Debug-iphoneos/DuoLeft.app; VERSION=${1:?usage: package.sh <version>}; T=$(mktemp -d); mkdir -p "$T/Payload" dist
+HAS=$(plutil -extract DLVersion raw "$APP/Info.plist"); [ "$HAS" = "$VERSION" ] || { echo "DLVersion in Info.plist is $HAS: the update check would be wrong"; exit 1; }
 ditto "$APP" "$T/Payload/DuoLeft.app"; X="$T/Payload/DuoLeft.app"
 [ ! -e "$X/embedded.mobileprovision" ] || { echo "a provisioning profile is in the app"; exit 1; }
 source tools/sdk.sh; xcrun strip -S "$X/DuoLeft" -o "$T/a"; cp "$T/a" "$T/b"
