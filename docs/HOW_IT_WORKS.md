@@ -12,4 +12,4 @@ To install its exception port on a SpringBoard thread, the injection code makes 
 
 If a system daemon looks at the app at that moment (seen with `powerexceptionsd`), it takes the task lock and then waits for the mutex. The thread that should release the mutex waits for the task lock. Nothing moves any more, the file system stops with it, and the watchdog restarts the phone after about 90 seconds.
 
-DuoLeft creates and opens all files before (“quiet mode” in `transport.m`), keeps a reserve for the release, never waits for another thread in that time, and holds the mutex for less than 0.25 seconds at a time (`swap_round` in `Inject.m`).
+DuoLeft creates and opens all files before (“quiet mode” in `transport.m`), keeps a reserve for the release, never waits for another thread in that time, and holds the mutex for less than 0.25 seconds at a time (`swap_round` in `Inject.m`). jinsb has known about the freeze since 1.0.14 and holds the mutex much shorter there.
