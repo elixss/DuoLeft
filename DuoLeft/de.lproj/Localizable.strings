@@ -41,3 +41,10 @@
 "Restarting SpringBoard" = "Neustart von SpringBoard";
 "Downloading the kernelcache" = "Laden des Kernelcaches";
 "DuoLeft is free software under the GPL-3.0 and comes without any warranty." = "DuoLeft ist freie Software unter der GPL-3.0 und kommt ohne jede Garantie.";
+"Other Side" = "Andere Seite";
+"Left" = "Links";
+"Right" = "Rechts";
+"Switch Sides" = "Seite wechseln";
+"Move the controls to: ${side}" = "Bedienelemente verschieben: ${side}";
+"Moves the controls of the closed iPhone Duo to the other side, or to the side you choose. DuoLeft has to be active." = "Verschiebt die Bedienelemente des zugeklappten iPhone Duo auf die andere oder die gewählte Seite. DuoLeft muss aktiv sein.";
+"DuoLeft isn’t active. Open the app and tap Activate." = "DuoLeft ist nicht aktiv. Öffne die App und tippe auf „Aktivieren“.";

@@ -9,6 +9,11 @@ used = set()
 for f in APP.glob("*.m"):
     used |= set(re.findall(r'\bT\(@"((?:[^"\\\\]|\\\\.)*)"\)', f.read_text()))
 used |= set(re.findall(r'\b(?:SW|SL)\(@"\w+", @"([^"]+)"', (APP / "Prefs.m").read_text()))
+for f in APP.glob("*.swift"):           # App Intents: every literal is a text, except comments, keys, symbols and Siri's phrases
+    for line in f.read_text().splitlines():
+        if not re.search(r"^\s*//|prefs_|phrases:", line):
+            line = re.sub(r'systemImageName: "[^"]*"', "", line)
+            used |= {re.sub(r"\\\(\\\.\$(\w+)\)", r"${\1}", t) for t in re.findall(r'"([^"]+)"', line)}
 bad = 0
 for table in sorted(APP.glob("*.lproj/Localizable.strings")):
     texts = dict(re.findall(r'^"((?:[^"\\\\]|\\\\.)*)" = "((?:[^"\\\\]|\\\\.)*)";$', table.read_text(), re.M))
