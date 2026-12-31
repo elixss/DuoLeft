@@ -34,6 +34,8 @@ Nutze nicht gleichzeitig andere Apps, die in SpringBoard eingreifen, zum Beispie
 
 <img src="docs/app-de.png" width="280" alt="Die App DuoLeft">
 
+DuoLeft fragt beim Öffnen höchstens einmal am Tag bei GitHub nach einer neueren Version. Unter **Updates** kannst du das abschalten. Es wird nichts von selbst installiert.
+
 ## Bekannte Probleme
 
 - Nach einem Neustart kann das Aktivieren fehlschlagen, weil die Kernel-Adresse nicht gefunden wird. Schließe die App und versuche es noch einmal.

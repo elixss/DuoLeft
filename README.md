@@ -34,6 +34,8 @@ Don’t use other apps that inject into SpringBoard, such as jinsb or Samae, at 
 
 <img src="docs/app-en.png" width="280" alt="The DuoLeft app">
 
+DuoLeft asks GitHub for a newer version when you open it, at most once a day. Turn this off under **Updates**. Nothing is installed by itself.
+
 ## Known issues
 
 - After a restart, activating can fail because the kernel address isn’t found. Close the app and try again.

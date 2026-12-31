@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.3 (2026-12-31)
 
-Not tested on a device yet.
+Tested on an iPhone Duo with iOS 27.2.1.
 
 - The app looks for new versions on GitHub, at most once a day; you can turn this off
 
