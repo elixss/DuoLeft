@@ -38,10 +38,11 @@ typedef struct { CGSize topLeft, bottomLeft, bottomRight, topRight; } DLCorners;
 - (void)setIconsNeedLayout;
 - (void)layoutIconsNow;
 - (UIView *)statusBar;                                   // SBStatusBarWindow
+- (UIView *)statusBarWindow;                             // SBWindowSceneStatusBarManager
 - (UIView *)foregroundView;                              // STUIStatusBar
 - (UIView *)_primaryContainerView;                       // SBSystemApertureViewController
 - (id)_associatedWindowScene;                            // the display's SBWindowScene (its view is in a scene of its own)
-- (id)_windowScene;                                      // SBDeviceApplicationSceneHandle
+- (id)_windowScene;                                      // SBDeviceApplicationSceneHandle, SBControlCenterController
 - (NSInteger)currentInterfaceOrientation;
 - (id)_rootFolderController;                             // SBHomeScreenController
 - (CGRect)avoidanceFrame;                                // STUIStatusBar
@@ -50,6 +51,9 @@ typedef struct { CGSize topLeft, bottomLeft, bottomRight, topRight; } DLCorners;
 - (void)reevaluateSafeAreaSettingsUsingAnimationSettings:(id)settings;      // SBDeviceApplicationSceneHandle
 - (NSInteger)preferredBarPositionForOrientation:(NSInteger)orientation;     // _UISceneBarPositionResolver
 - (void)dl_edgeTapped:(id)gesture;                       // added to UIWindow below
+- (void)dl_clusterTapped:(id)gesture;
+- (id)controlCenterController;                           // SBWindowScene
+- (void)handleIndirectStatusBarAction;                   // SBControlCenterController
 - (id)initWithPreferredBarPositionForPortrait:(NSInteger)portrait landscape:(NSInteger)landscape;
 + (id)metricsForWindowScene:(id)scene;                   // SBSystemApertureLayoutMetrics
 - (CGRect)frameForSensorRegionInBounds:(CGRect)bounds orientation:(NSInteger)orientation prefersHorizontalStatusBar:(BOOL)horizontal;
@@ -114,9 +118,11 @@ static BOOL dlShift(UIView *view, CGFloat dx, BOOL keep) {
 static void dlIsland(UIViewController *island) {
     UIView *view = island.view; CGSize screen = view.bounds.size; CGFloat dx = 0;
     if (dlUpright(screen) && dlLeftNow([island _associatedWindowScene])) { UIView *pill = [island _primaryContainerView]; if (pill) dx = screen.width - 2 * pill.center.x + rl_pref_double(DL, "islandX"); }
+    BOOL was = view.superview.bounds.origin.x != 0;
     if (!dlShift(view.superview, dx, YES)) return;
-    // a black disc over the camera, in a window of its own, gets its place with the island's next layout
-    [view setNeedsLayout]; rl_when_app_gone(view, @selector(setNeedsLayout), 0);
+    // The disc over the camera (below) gets its place with the island's next layout: needed when the side changes, not
+    // when the island opens or closes - that would be a layout in the middle of its animation.
+    if (was != (dx != 0)) { [view setNeedsLayout]; rl_when_app_gone(view, @selector(setNeedsLayout), 0); }
     NSLog(@"[DuoLeft] island moved by %.0f pt", dx);
 }
 // How far a status bar's cluster has to go inside the view around it.
@@ -177,6 +183,7 @@ static void dlGrid(NSArray *lists, CGFloat top, CGFloat under) {
 }
 %end
 
+static void dlCatchTap(void);
 // ---- cluster and island follow the home screen when "apps" is off ----
 static void dlPlace(BOOL animated) {
     void (^place)(void) = ^{
@@ -196,6 +203,7 @@ static void dlPlace(BOOL animated) {
 - (void)_updateStatusBarModeAssertionForContentVisibility:(NSUInteger)visibility {
     %orig;
     if (!dlApps()) @try { dlPlace(YES); } @catch (NSException *e) { NSLog(@"[DuoLeft] place: %@", e); }
+    dlCatchTap();
 }
 %end
 
@@ -205,12 +213,32 @@ static void dlPlace(BOOL animated) {
     %orig;
     @try { dlIsland((UIViewController *)self); } @catch (NSException *e) { NSLog(@"[DuoLeft] island: %@", e); }
 }
+// A black disc covers what the island shows right at the camera. Its place is worked out from the island's view, once per
+// layout: with that view moved it stood on the left, and stayed there while the island opened - a hole in the album
+// cover. With the island on the left nothing has to be covered (an open one keeps the camera's corner free by itself):
+// the disc waits above the screen.
+- (CGRect)_magiciansCurtainFrame {
+    CGRect f = %orig;
+    @try { if (dlLeftNow([(id)self _associatedWindowScene])) f.origin.y = -200 - f.size.height; } @catch (NSException *e) { NSLog(@"[DuoLeft] disc: %@", e); }
+    return f;
+}
+%end
+
+// Pulling down from the cluster opens Control Center. SpringBoard looks for that at the right edge, for every display
+// with an upright cluster; "no" makes it the same width at the left edge.
+%hook SBControlCenterController
+- (BOOL)_trailingStatusBarRegionAnchorsToRightEdge {
+    BOOL right = %orig;
+    @try { if (right && dlLeftNow([(id)self _windowScene])) return NO; } @catch (NSException *e) { NSLog(@"[DuoLeft] control center: %@", e); }
+    return right;
+}
 %end
 
 // ---- apps ----
-// The cluster of an app's page. The island pushes a cluster down (its "avoidance frame"). The window's cluster gets
-// that frame through the view that is shifted, so in its own coordinates; an app's gets the island's place on the
-// screen - now the left side, where its cluster is not, as far as it knows: mirrored back.
+// The cluster of an app's page. The island pushes a cluster down (its "avoidance frame"): the island's place on the
+// screen - now the left side, where no cluster is, as far as the clusters know. SpringBoard works that frame out once and
+// hands it to every cluster it keeps, 80 to 150 of them (one hook on the cluster itself held SpringBoard up for 0.1 to
+// 0.2 s each time the island changed its shape: its animation stuttered). So it is mirrored back at its source.
 static BOOL dlOnCover(UIView *view, CGSize size) {
     id scene = view.window.windowScene;       // none yet: the page of an app that is about to open. Its size tells the display, to the point.
     return scene ? dlIsCover(scene) : dlCover.width > 0 && fabs(size.width - dlCover.width) < 0.5 && fabs(size.height - dlCover.height) < 0.5;
@@ -231,10 +259,22 @@ static void dlAppCluster(UIView *bar) {
     @catch (NSException *e) { NSLog(@"[DuoLeft] app cluster: %@", e); }
 }
 %end
-%hook STUIStatusBar
-- (void)setAvoidanceFrame:(CGRect)f animationSettings:(id)settings options:(NSUInteger)options {
-    @try { if (f.size.width > 0 && dlApps() && dlUpright(((UIView *)self).bounds.size) && dlOnCover((UIView *)self, ((UIView *)self).bounds.size)) dlMirrored(&f); } @catch (NSException *e) { NSLog(@"[DuoLeft] avoidance: %@", e); }
-    %orig(f, settings, options);
+%hook SBWindowSceneStatusBarManager
+- (CGRect)_globalAvoidanceFrame {
+    CGRect f = %orig;
+    @try { if (f.size.width > 0 && CGRectGetMaxX(f) < 300 && dlIsCover([(UIWindow *)[(id)self statusBarWindow] windowScene])) dlMirrored(&f); } @catch (NSException *e) { NSLog(@"[DuoLeft] avoidance: %@", e); }
+    return f;
+}
+%end
+// A cluster on the screen gets the frame converted: into the space its owner names (an app in front does), else into its
+// own coordinates (nil; the home screen's cluster), and those are moved with the view around it. The screen's instead,
+// which the frame is in already.
+%hook SBStatusBarReusePool
+- (id)coordinateSpaceForHostedStatusBar:(id)bar {
+    id space = %orig;
+    @try { if (space || !dlLeft()) return space; UIWindow *window = [(UIView *)bar window]; if (window && [(UIView *)bar superview].bounds.origin.x > 0 && dlIsCover(window.windowScene)) return [window.screen coordinateSpace]; }
+    @catch (NSException *e) { NSLog(@"[DuoLeft] avoidance: %@", e); }
+    return space;
 }
 %end
 
@@ -330,7 +370,32 @@ static UIWindow *dlStrip;
         prefs_set(@DL, @"left", @(left));           // the handler of rl_pref_changed does the rest
     } @catch (NSException *e) { NSLog(@"[DuoLeft] gesture: %@", e); }
 }
+%new
+- (void)dl_clusterTapped:(id)gesture {
+    @try { NSLog(@"[DuoLeft] a tap on the cluster's window"); [[((UIWindow *)self).windowScene controlCenterController] handleIndirectStatusBarAction]; }
+    @catch (NSException *e) { NSLog(@"[DuoLeft] control center: %@", e); }
+}
 %end
+// A tap on an app's cluster opens Control Center (SpringBoard's own way; the line tells that the tap got there).
+%hook SBDeviceApplicationSceneViewController
+- (void)_statusBarSingleTapped:(id)gesture { NSLog(@"[DuoLeft] a tap on an app's cluster"); %orig; }
+%end
+// In case it does not get there ("tapWindow", off): a window over the cluster of the app in front takes the tap. Below the
+// lock screen (level 1050), above the status bar (999).
+static UIWindow *dlButton;
+static void dlCatchTap(void) {
+    @try {
+        BOOL on = rl_pref_bool(DL, "tapWindow") && dlApps() && dlCoverScene && dlClosed() && [[dlCoverScene homeScreenController] iconManagerContentVisibility] == DL_HIDDEN;
+        if (!dlButton) {
+            if (!on) return;
+            dlButton = [[UIWindow alloc] initWithWindowScene:dlCoverScene]; dlButton.windowLevel = 1000; dlButton.backgroundColor = [UIColor clearColor];
+            dlButton.frame = CGRectMake(0, 70, DL_CLUSTER, 130);
+            [dlButton addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:dlButton action:@selector(dl_clusterTapped:)]];
+            rl_when_app_gone(dlButton, @selector(setHidden:), YES); NSLog(@"[DuoLeft] a window takes the taps on the cluster of apps");
+        }
+        if (dlButton.hidden == on) dlButton.hidden = !on;
+    } @catch (NSException *e) { NSLog(@"[DuoLeft] tap window: %@", e); }
+}
 static void dlGesture(void) {
     @try {
         BOOL on = rl_pref_bool(DL, "gesture") && dlCover.width > 0;
@@ -374,7 +439,7 @@ static void dlApply(BOOL tell) {
     for (UIView *list in dlLibrary) { @try { if (dlIsCover(list.window.windowScene)) dlGrid(@[list], 20, 0); } @catch (NSException *e) { NSLog(@"[DuoLeft] library: %@", e); } }
     for (UIView *list in dlToday) { @try { CGRect camera = dlCamera(list.window.windowScene); if (!CGRectIsEmpty(camera)) dlGrid(@[list], 54, rl_pref_bool(DL, "camera") ? CGRectGetMaxY(camera) + 6 : 0); } @catch (NSException *e) { NSLog(@"[DuoLeft] widgets: %@", e); } }
     if (!turned) dlPlace(NO);
-    dlGesture();
+    dlGesture(); dlCatchTap();
     if (turned) for (UIView *bar in rl_find_views("SBHSearchBar")) { @try { [bar setNeedsLayout]; } @catch (NSException *e) {} }
     if (tell) dlTellApps();
 }

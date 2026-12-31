@@ -14,8 +14,9 @@ int main(void) { @autoreleasepool {
     show("initWithPreferred...", "@32@0:8q16q24"); show("_layoutStatusBarForOrientation:", "v24@0:8q16"); show("reevaluateSafeArea...", "v24@0:8@16");
     #define E "{UIEdgeInsets=dddd}"
     show("edge insets init", "@80@0:8" E "16" E "48"); { const rl_layout *q = rl_layout_for("@80@0:8" E "16" E "48"); assert(q->ok && q->arg[2].kind == RL_FP && q->arg[2].reg == 0 && q->arg[2].n == 4 && q->arg[3].reg == 4 && q->arg[3].n == 4); }
-    show("setAvoidanceFrame:...", "v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); { const rl_layout *q = rl_layout_for("v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); assert(q->ok && q->arg[2].kind == RL_FP && q->arg[3].reg == 2 && q->arg[4].reg == 3); }
+    show("setAvoidanceFrame:... (called)", "v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); { const rl_layout *q = rl_layout_for("v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); assert(q->ok && q->arg[2].kind == RL_FP && q->arg[3].reg == 2 && q->arg[4].reg == 3); }
     show("_verticalDockEdge...", "Q24@0:8Q16"); assert(rl_layout_for("Q24@0:8Q16")->ok);
     { const char *q = "{CGRect={CGPoint=dd}{CGSize=dd}}48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"; show("_contentBoundsForBounds:", q); assert(rl_layout_for(q)->ok && rl_layout_for(q)->ret.n == 4 && rl_layout_for(q)->arg[2].n == 4); }
     show("setBounds:", "v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"); assert(rl_sel_family("initWithSafeAreaCornerInsetsForPortrait:landscapeLeft:portaitUpsideDown:landscapeRight:") == 2);
+    show("_trailingStatusBarRegion...", "B16@0:8"); assert(rl_layout_for("B16@0:8")->ok && rl_layout_for("B16@0:8")->nargs == 2);
     printf("layouts: all checks passed\n"); } return 0; }

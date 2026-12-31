@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The Dynamic Island opens and closes without stuttering: SpringBoard was held up for 0.1 to 0.2 s each time
+- No black disc on top of an open Dynamic Island
+- Pulling down from the status icons on the left opens Control Center
+
 ## 0.1.0-alpha.1 (2026-12-31)
 
 First alpha version. Expect bugs.
