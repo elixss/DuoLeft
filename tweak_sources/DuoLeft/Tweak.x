@@ -31,6 +31,8 @@ typedef struct { CGSize topLeft, bottomLeft, bottomRight, topRight; } DLCorners;
 - (void)setDockEdge:(NSUInteger)edge animated:(BOOL)animated;
 - (void)setDockEdge:(NSUInteger)edge;
 - (NSArray *)iconListViews;                              // SBFolderView
+- (NSInteger)currentPageIndex;
+- (UIScrollView *)scrollView;
 - (id)layout;                                            // SBIconListView
 - (id)layoutConfiguration;                               // SBIconListFlowLayout
 - (UIEdgeInsets)portraitLayoutInsets;                    // SBIconListGridLayoutConfiguration
@@ -419,12 +421,32 @@ static void dlGesture(void) {
     } @catch (NSException *e) { NSLog(@"[DuoLeft] gesture: %@", e); }
 }
 
+// When the dock changes its edge SpringBoard can move the home screen by the dock's 84 pt for a moment, and takes the
+// page from that place, rounded down: to the right that is the same page, to the left the one before - and there it
+// stayed. So the page is kept for a moment after the side has changed, unless a finger moves it.
+static UIView *dlHeld; static NSInteger dlHeldPage; static CFAbsoluteTime dlHeldUntil;
+static void dlHoldPage(void) {
+    for (UIView *root in dlRoots) { @try { if (!dlIsCover(root.window.windowScene)) continue; dlHeldPage = [root currentPageIndex]; dlHeld = root; dlHeldUntil = CFAbsoluteTimeGetCurrent() + 3; return; } @catch (NSException *e) { NSLog(@"[DuoLeft] page: %@", e); } }
+}
+%hook SBFolderView
+- (void)_setCurrentPageIndex:(NSInteger)page deferringPageControlUpdate:(BOOL)deferring {
+    @try {
+        if (dlHeld && (UIView *)self == dlHeld && page != dlHeldPage && CFAbsoluteTimeGetCurrent() < dlHeldUntil) {
+            UIScrollView *scroll = [(id)self scrollView];
+            if (scroll.isTracking || scroll.isDragging || scroll.isDecelerating) dlHeldUntil = 0;
+            else { NSLog(@"[DuoLeft] home screen stays on page %ld (not %ld)", (long)dlHeldPage, (long)page); page = dlHeldPage; }
+        }
+    } @catch (NSException *e) { NSLog(@"[DuoLeft] page: %@", e); }
+    %orig(page, deferring);
+}
+%end
+
 static void dlApply(BOOL tell) {
     BOOL search = !dlDocks.count || !dlRoots.count || CFAbsoluteTimeGetCurrent() - dlSearched > 300.0;
     if (!search) { @try { for (UIView *v in dlDocks) if (!v.window) { search = YES; break; } } @catch (NSException *e) { search = YES; } }
     if (search) dlSearch();
     static int side = -1; BOOL turned = side >= 0 && side != dlLeft(); side = dlLeft(); NSUInteger want = side ? DL_LEFT : DL_RIGHT;
-    if (turned) { NSLog(@"[DuoLeft] everything to the %@", side ? @"left" : @"right"); dlPlace(YES); }
+    if (turned) { dlHoldPage(); NSLog(@"[DuoLeft] everything to the %@", side ? @"left" : @"right"); dlPlace(YES); }
     for (UIView *dock in dlDocks) {
         @try {
             id scene = dock.window.windowScene; if (!dlIsCover(scene)) continue;

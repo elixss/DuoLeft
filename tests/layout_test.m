@@ -21,4 +21,5 @@ int main(void) { @autoreleasepool {
     show("_trailingStatusBarRegion...", "B16@0:8"); assert(rl_layout_for("B16@0:8")->ok && rl_layout_for("B16@0:8")->nargs == 2);
     { const char *q = "v80@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48@56@64Q72"; show("setAvoidanceFrame:reason:...", q); const rl_layout *y = rl_layout_for(q); assert(y->ok && y->nargs == 7 && y->arg[2].kind == RL_FP && y->arg[2].n == 4 && y->arg[3].reg == 2 && y->arg[6].reg == 5); }
     show("..CenterDidChange:", "v32@0:8{CGPoint=dd}16"); { const rl_layout *y = rl_layout_for("v32@0:8{CGPoint=dd}16"); assert(y->ok && y->arg[2].kind == RL_FP && y->arg[2].n == 2); }
+    show("_setCurrentPageIndex:...", "v28@0:8q16B24"); assert(rl_layout_for("v28@0:8q16B24")->ok);
     printf("layouts: all checks passed\n"); } return 0; }

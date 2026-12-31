@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Not tested on a device yet.
+
+- Home Screen: stays on its page when you switch to the left with a shortcut
+
 ## 0.1.0-alpha.3 (2026-12-31)
 
 Tested on an iPhone Duo with iOS 27.2.1.

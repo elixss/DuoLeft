@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>DLVersion</key>
-	<string>0.1.0-alpha.3</string>
+	<string>0.1.0-alpha.4</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
