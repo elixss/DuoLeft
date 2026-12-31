@@ -14,6 +14,7 @@
 - **Home Screen:** dock, clock, status icons and Dynamic Island go to the left. App icons, widgets and the App Library use the space on the right.
 - **Apps:** apps get the same “bars on the left” signal that iOS uses for the left app on the open iPhone Duo, and lay themselves out.
 - **Side switch:** double-tap the edge you want everything to move to, above the middle of the screen. This works on the Home Screen and inside apps and doesn’t run the exploit again.
+- **Shortcuts:** the action **Switch Sides** does the same, for example with Siri, the Action button, Back Tap or an automation.
 
 Nothing changes while iPhone Duo is open.
 
@@ -37,8 +38,7 @@ Don’t use other apps that inject into SpringBoard, such as jinsb or Samae, at 
 
 - After a restart, activating can fail because the kernel address isn’t found. Close the app and try again.
 - The narrow strip that detects the double-tap takes touches at that edge (16 pt wide, in the upper half of the screen). While the controls are on the right, start the back swipe a little further in or lower down.
-- A tap on the status icons doesn’t open Control Center inside apps while they are on the left. In 0.1.0-alpha.1, swiping down from them doesn’t either.
-- In 0.1.0-alpha.1 the Dynamic Island stutters when it opens and shows a small black disc. A fix is in the source code but hasn’t been tested on a device yet.
+- A tap on the status icons doesn’t open Control Center inside apps while they are on the left. Swipe down from them instead.
 - Apps that place their own buttons may keep some of them on the right, for example Maps.
 - Landscape is untested.
 - The camera can’t move. DuoLeft keeps its corner free.
@@ -53,7 +53,7 @@ Needs Xcode with the iOS 27.1 SDK or later and [Theos](https://theos.dev) (for L
 tools/add_tweak.sh tweak_sources/DuoLeft     # the tweak -> assembly in DuoLeft/Tweaks
 TEAM=<team id> BID=<bundle id> ./build.sh
 tools/make_fat.sh build/Build/Products/Debug-iphoneos/DuoLeft.app out
-tools/package.sh 0.1.0-alpha.1               # unsigned IPA in dist
+tools/package.sh 0.1.0-alpha.2               # unsigned IPA in dist
 ```
 
 Checks that run on the Mac are described in [tests/README.md](tests/README.md). How it all works: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
