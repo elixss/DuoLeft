@@ -37,6 +37,8 @@ Nutze nicht gleichzeitig andere Apps, die in SpringBoard eingreifen, zum Beispie
 
 - Nach einem Neustart kann das Aktivieren fehlschlagen, weil die Kernel-Adresse nicht gefunden wird. Schließe die App und versuche es noch einmal.
 - Der schmale Streifen, der den Doppeltipp erkennt, fängt Berührungen an diesem Rand ab (16 pt breit, in der oberen Bildschirmhälfte). Sind die Bedienelemente rechts, beginne die Zurück-Geste etwas weiter innen oder tiefer.
+- In Apps öffnet ein Tipp auf die Statussymbole nicht das Kontrollzentrum, solange sie links sind.
+- In 0.1.0-alpha.1 ruckelt die Dynamic Island beim Öffnen und zeigt einen kleinen schwarzen Kreis. Die Korrektur ist im Quellcode, aber noch nicht auf einem Gerät getestet.
 - Apps mit selbst platzierten Tasten lassen manche davon rechts, zum Beispiel Karten.
 - Das Querformat ist nicht getestet.
 - Die Kamera lässt sich nicht verschieben. DuoLeft hält ihre Ecke frei.
@@ -45,4 +47,4 @@ Hänge bei Fehlermeldungen bitte das Protokoll aus der App an. Es enthält die i
 
 ## Bauen, Funktionsweise und Lizenzen
 
-Steht in der [englischen README](README.md#build). DuoLeft wird unter der [GPL-3.0](LICENSE) veröffentlicht, weil Terminus das verlangt. Die Grundlage stammt aus [jinsb](https://github.com/34306/jinsb) von 34306.
+Steht in der [englischen README](README.md#build). DuoLeft wird unter der [GPL-3.0](LICENSE) veröffentlicht, weil Terminus das verlangt. Die Grundlage stammt aus [jinsb](https://github.com/34306/jinsb) von 34306, der Kernel-Zugriff aus [Terminus](https://github.com/Revealer-team/Terminus). Alle Quellen stehen unter [Credits](README.md#credits-and-licences).

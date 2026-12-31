@@ -1,3 +1,4 @@
+/* Modified for DuoLeft, 2026-12-31: quiet mode: files are created before the fake lock is held. */
 #import "transport.h"
 #include <fcntl.h>            // [ext]
 #include <sys/resource.h>

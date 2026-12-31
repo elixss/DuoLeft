@@ -1,3 +1,4 @@
+/* Modified for DuoLeft, 2026-12-31: quiet mode. */
 #import "krw_api_internal.h"
 #import "krw_ext.h"
 

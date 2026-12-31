@@ -1,3 +1,4 @@
+/* Modified for DuoLeft, 2026-12-31: quiet mode. */
 #import <Foundation/Foundation.h>
 #import "target.h"
 

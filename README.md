@@ -37,6 +37,8 @@ Don’t use other apps that inject into SpringBoard, such as jinsb or Samae, at 
 
 - After a restart, activating can fail because the kernel address isn’t found. Close the app and try again.
 - The narrow strip that detects the double-tap takes touches at that edge (16 pt wide, in the upper half of the screen). While the controls are on the right, start the back swipe a little further in or lower down.
+- A tap on the status icons doesn’t open Control Center inside apps while they are on the left.
+- In 0.1.0-alpha.1 the Dynamic Island stutters when it opens and shows a small black disc. A fix is in the source code but hasn’t been tested on a device yet.
 - Apps that place their own buttons may keep some of them on the right, for example Maps.
 - Landscape is untested.
 - The camera can’t move. DuoLeft keeps its corner free.
@@ -61,7 +63,8 @@ To add a language, copy `DuoLeft/de.lproj`, translate it and run `tests/strings_
 ## Credits and licences
 
 - [jinsb](https://github.com/34306/jinsb) by 34306: injection, the bridge into SpringBoard, hooks, and DuoMirror, the tweak DuoLeft builds on. jinsb states no licence for these parts.
-- Terminus by 0xjohnny (GPL-3.0): kernel access. The KASLR resolver in it is by [@ecc521](https://x.com/ecc521).
+- [Terminus](https://github.com/Revealer-team/Terminus) by 0xjohnny and the Terminus team (GPL-3.0): kernel access. The KASLR resolver in it is by [@ecc521](https://x.com/ecc521). DuoLeft uses the copy from jinsb and changed it; the changed files say so.
+- [GestaltX](https://github.com/huami1314/GestaltX) by huami1314 (GPL-3.0): the respring page, adapted from Nouvborne/Ketamine (GPL-3.0). The technique is by neonmodder123, the Swift version by skadz108, see [neospring](https://github.com/rooootdev/neospring).
 - libgrabkernel2 by Alfie CG and partial by Dhinak G (both MIT).
 
-DuoLeft is published under the [GPL-3.0](LICENSE), as Terminus requires. The parts listed above keep their own licences; the texts are in `DuoLeft/terminus`.
+DuoLeft is published under the [GPL-3.0](LICENSE), as Terminus requires. The parts listed above keep their own licences; the licence texts of Terminus, libgrabkernel2 and partial are in `DuoLeft/terminus`.

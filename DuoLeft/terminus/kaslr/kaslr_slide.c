@@ -1,3 +1,4 @@
+/* Modified for DuoLeft, 2026-12-31: takes a slide that is already known for this boot. */
 /* Freed-page KASLR resolver by @ecc521 (https://x.com/ecc521).
  *
  * kaslr_slide: recover the kernel's KASLR slide from the pages the trigger

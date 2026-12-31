@@ -1,3 +1,4 @@
+/* Modified for DuoLeft, 2026-12-31: quiet mode. */
 // krw_ext.h - additions on top of the upstream Terminus engine. Everything
 // that is not upstream's lives here (and in ../kpf, sandbox_token.*), so a
 // new upstream drop replaces the other files as they are. The three places
