@@ -1,4 +1,4 @@
-/* Modified for DuoLeft, 2026-12-31: keeps the measured slide for this boot; launch argument for a known slide. */
+/* Modified for DuoLeft, 2026-12-31: launch argument for a slide that was already measured during this boot. */
 #import "krw_internal.h"
 
 #import "kaslr_slide.h"
