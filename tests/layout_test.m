@@ -1,0 +1,21 @@
+// layout_test.m - the bridge's argument layout for the methods DuoLeft hooks and calls (types as SpringBoard reports them)
+#import <Foundation/Foundation.h>
+#include <assert.h>
+#include "../DuoLeft/Bridge.h"
+static NSMutableDictionary *g_layouts; static void caches(void) { if (!g_layouts) g_layouts = [NSMutableDictionary dictionary]; }
+#include "/tmp/layout_part.h"
+#define C "{_UICornerInsets={CGSize=dd}{CGSize=dd}{CGSize=dd}{CGSize=dd}}"
+static void show(const char *n, const char *t) { const rl_layout *l = rl_layout_for(t); printf("%-34s ok %d |", n, l->ok); for (int i = 0; i < l->nargs; i++) printf(" %d:r%d*%d(%d)", l->arg[i].kind, l->arg[i].reg, l->arg[i].n, l->arg[i].size); printf(" -> %d*%d(%d)\n", l->ret.kind, l->ret.n, l->ret.size); }
+int main(void) { @autoreleasepool {
+    const char *t = "@272@0:8" C "16" C "80" C "144" C "208"; show("corner insets init", t);
+    const rl_layout *l = rl_layout_for(t); assert(l->ok && l->nargs == 6); for (int i = 2; i < 6; i++) assert(l->arg[i].kind == RL_INDIRECT && l->arg[i].reg == i && l->arg[i].size == 64);
+    show("_statusBarOcclusionFrame", "{CGRect={CGPoint=dd}{CGSize=dd}}16@0:8"); l = rl_layout_for("{CGRect={CGPoint=dd}{CGSize=dd}}16@0:8"); assert(l->ok && l->ret.kind == RL_FP && l->ret.n == 4);
+    show("_barPositionResolver...", "@24@0:8B16B20"); assert(rl_layout_for("@24@0:8B16B20")->ok);
+    show("initWithPreferred...", "@32@0:8q16q24"); show("_layoutStatusBarForOrientation:", "v24@0:8q16"); show("reevaluateSafeArea...", "v24@0:8@16");
+    #define E "{UIEdgeInsets=dddd}"
+    show("edge insets init", "@80@0:8" E "16" E "48"); { const rl_layout *q = rl_layout_for("@80@0:8" E "16" E "48"); assert(q->ok && q->arg[2].kind == RL_FP && q->arg[2].reg == 0 && q->arg[2].n == 4 && q->arg[3].reg == 4 && q->arg[3].n == 4); }
+    show("setAvoidanceFrame:...", "v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); { const rl_layout *q = rl_layout_for("v64@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16@48Q56"); assert(q->ok && q->arg[2].kind == RL_FP && q->arg[3].reg == 2 && q->arg[4].reg == 3); }
+    show("_verticalDockEdge...", "Q24@0:8Q16"); assert(rl_layout_for("Q24@0:8Q16")->ok);
+    { const char *q = "{CGRect={CGPoint=dd}{CGSize=dd}}48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"; show("_contentBoundsForBounds:", q); assert(rl_layout_for(q)->ok && rl_layout_for(q)->ret.n == 4 && rl_layout_for(q)->arg[2].n == 4); }
+    show("setBounds:", "v48@0:8{CGRect={CGPoint=dd}{CGSize=dd}}16"); assert(rl_sel_family("initWithSafeAreaCornerInsetsForPortrait:landscapeLeft:portaitUpsideDown:landscapeRight:") == 2);
+    printf("layouts: all checks passed\n"); } return 0; }

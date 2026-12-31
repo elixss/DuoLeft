@@ -1,0 +1,12 @@
+build/
+out/
+dist/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+# device logs, panic reports and test pictures hold personal data
+crash-*/
+testlauf-*.png
+*.ips
+duoleft_log*.txt
