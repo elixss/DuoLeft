@@ -57,6 +57,31 @@ NSString *app_log_text(void) { if (!gLog) return @""; @synchronized (gLog) { ret
 }
 @end
 
+// whose work DuoLeft is built on
+@interface CreditsViewController : UITableViewController
+@end
+@implementation CreditsViewController { NSArray<NSArray<NSString *> *> *_rows; }
+- (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
+- (void)viewDidLoad {
+    [super viewDidLoad]; self.title = T(@"Credits"); self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+    _rows = @[@[@"jinsb", @"34306", T(@"The foundation of DuoLeft: injection, hooks and the tweak DuoMirror"), @"https://github.com/34306/jinsb"],
+              @[@"Terminus", @"0xjohnny, ecc521 · GPL-3.0", T(@"Kernel access"), @"https://github.com/Revealer-team/Terminus"],
+              @[@"GestaltX", @"huami1314, Nouvborne, neonmodder123, skadz108 · GPL-3.0", T(@"Restarting SpringBoard"), @"https://github.com/huami1314/GestaltX"],
+              @[@"libgrabkernel2", @"Alfie CG · MIT", T(@"Downloading the kernelcache"), @"https://github.com/alfiecg24/libgrabkernel2"],
+              @[@"partial", @"Dhinak G · MIT", T(@"Downloading the kernelcache"), @"https://github.com/dhinakg/partial"]];
+}
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return (NSInteger)_rows.count; }
+- (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s { return T(@"DuoLeft is free software under the GPL-3.0 and comes without any warranty."); }
+- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+    UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil]; NSArray<NSString *> *r = _rows[ip.row];
+    c.textLabel.text = r[0]; c.textLabel.textColor = self.view.tintColor; c.detailTextLabel.text = [NSString stringWithFormat:@"%@\n%@", r[1], r[2]];
+    c.detailTextLabel.numberOfLines = 0; c.detailTextLabel.textColor = UIColor.secondaryLabelColor; c.accessibilityTraits = UIAccessibilityTraitLink; return c;
+}
+- (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
+    [tv deselectRowAtIndexPath:ip animated:YES]; [UIApplication.sharedApplication openURL:[NSURL URLWithString:_rows[ip.row][3]] options:@{} completionHandler:nil];
+}
+@end
+
 // The sections of the page; the rows of a settings section are keys of Prefs.m.
 enum { SecActivate, SecSide, SecLayout, SecFine, SecMore, SecCount };
 static NSString *const kTestedBuild = @"24B91034";        // iOS 27.2.1 on iPhone19,4: the only one DuoLeft was run on
@@ -67,7 +92,7 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
 - (NSArray<NSString *> *)keysIn:(NSInteger)s { return s == SecSide ? @[@"left", @"gesture"] : s == SecLayout ? @[@"apps", @"cameraApps", @"camera"] : s == SecFine ? @[@"clusterX", @"islandX"] : @[]; }
 - (NSDictionary *)setting:(NSString *)key { for (NSDictionary *r in prefs_schema(@"DuoLeft")) if ([r[@"key"] isEqualToString:key]) return r; return nil; }
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tv { return SecCount; }
-- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return s == SecActivate ? 1 : s == SecMore ? 2 : (NSInteger)[self keysIn:s].count; }
+- (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return s == SecActivate ? 1 : s == SecMore ? 3 : (NSInteger)[self keysIn:s].count; }
 - (NSString *)tableView:(UITableView *)tv titleForHeaderInSection:(NSInteger)s { return s == SecSide ? T(@"Side") : s == SecLayout ? T(@"Layout") : s == SecFine ? T(@"Fine-tuning") : nil; }
 - (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
     if (s == SecSide) return T(@"Double-tap the edge you want the controls to move to, above the middle of the screen.");
@@ -92,6 +117,7 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
     }
     if (ip.section == SecMore) {
         if (ip.row == 0) { c.textLabel.text = T(@"Log"); c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; }
+        else if (ip.row == 1) { c.textLabel.text = T(@"Credits"); c.accessoryType = UITableViewCellAccessoryDisclosureIndicator; }
         else { c.textLabel.text = T(@"Restart SpringBoard"); c.textLabel.textColor = rl_device_is_duo() ? UIColor.systemRedColor : UIColor.secondaryLabelColor; }
         return c;
     }
@@ -112,6 +138,7 @@ static NSString *os_build(void) { char b[32] = {0}; size_t n = sizeof b - 1; sys
     [tv deselectRowAtIndexPath:ip animated:YES];
     if (ip.section == SecActivate) [self activate];
     else if (ip.section == SecMore && ip.row == 0) [self.navigationController pushViewController:[LogViewController new] animated:YES];
+    else if (ip.section == SecMore && ip.row == 1) [self.navigationController pushViewController:[CreditsViewController new] animated:YES];
     else if (ip.section == SecMore && rl_device_is_duo()) [self ask:T(@"Restart SpringBoard?") message:T(@"The screen goes black for a moment and DuoLeft is turned off.") action:T(@"Restart") destructive:YES then:^{ [self respring]; }];
 }
 - (void)ask:(NSString *)title message:(NSString *)message action:(NSString *)action destructive:(BOOL)red then:(void (^)(void))then {

@@ -35,3 +35,9 @@
 "Restarting SpringBoard…\nYour iPhone may briefly show the Lock Screen." = "SpringBoard wird neu gestartet …\nMöglicherweise erscheint kurz der Sperrbildschirm.";
 "Restarting SpringBoard couldn’t start." = "SpringBoard konnte nicht neu gestartet werden.";
 "SpringBoard didn’t restart. This iOS version may not support it." = "SpringBoard wurde nicht neu gestartet. Möglicherweise unterstützt diese iOS-Version das nicht.";
+"Credits" = "Credits";
+"The foundation of DuoLeft: injection, hooks and the tweak DuoMirror" = "Die Grundlage von DuoLeft: Injection, Hooks und der Tweak DuoMirror";
+"Kernel access" = "Kernel-Zugriff";
+"Restarting SpringBoard" = "Neustart von SpringBoard";
+"Downloading the kernelcache" = "Laden des Kernelcaches";
+"DuoLeft is free software under the GPL-3.0 and comes without any warranty." = "DuoLeft ist freie Software unter der GPL-3.0 und kommt ohne jede Garantie.";
